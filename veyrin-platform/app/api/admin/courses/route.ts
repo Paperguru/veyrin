@@ -45,6 +45,8 @@ export async function POST(req: Request) {
       video_title: String(body.video_title || ""),
       video_path: body.video_path || null,
       video_file_name: body.video_file_name || null,
+      pdf_path: body.pdf_path || null,
+      pdf_file_name: body.pdf_file_name || null,
     };
     const { data, error } = await db.from("courses").insert(payload).select().single();
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
@@ -58,7 +60,7 @@ export async function PATCH(req: Request) {
   try {
     const body = await req.json();
     if (!body.id) return NextResponse.json({ error: "Course id is required" }, { status: 400 });
-    const allowed = ["title", "description", "role", "level", "duration", "price", "cover_emoji", "published", "featured", "slug", "content_type", "ppt_path", "ppt_file_name", "video_url", "video_title", "video_path", "video_file_name"] as const;
+    const allowed = ["title", "description", "role", "level", "duration", "price", "cover_emoji", "published", "featured", "slug", "content_type", "ppt_path", "ppt_file_name", "video_url", "video_title", "video_path", "video_file_name", "pdf_path", "pdf_file_name"] as const;
     const update: Record<string, unknown> = {};
     for (const key of allowed) if (body[key] !== undefined) update[key] = key === "price" ? Math.max(0, Number(body[key])) : body[key];
     const db = createAdminClient();

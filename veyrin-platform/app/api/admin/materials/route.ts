@@ -27,8 +27,25 @@ export async function POST(req: Request) {
     const b = await req.json();
     const title = String(b.title || "").trim();
     if (!title) return NextResponse.json({ error: "Title is required" }, { status: 400 });
-    if (b.access_type === "paid" && !b.course_id) return NextResponse.json({ error: "Paid material must be linked to a course for access control." }, { status: 400 });
     const db = createAdminClient();
+    let courseId = b.course_id || null;
+    const price = Math.max(0, Number(b.price || 0));
+    if (b.access_type === "paid") {
+      if (price <= 0) return NextResponse.json({ error: "Enter a price for paid material." }, { status: 400 });
+      if (!courseId) {
+        const baseSlug = slugify(String(b.slug || title)) || `material-${Date.now()}`;
+        const { data: createdCourse, error: courseError } = await db.from("courses").insert({
+          slug: `${baseSlug}-material-${Date.now().toString().slice(-6)}`,
+          title, description: String(b.description || ""), role: "Interview Material", level: "Interview Ready", duration: "Self paced",
+          price, cover_emoji: "📄", published: true, featured: false, content_type: "standard"
+        }).select("id").single();
+        if (courseError) return NextResponse.json({ error: courseError.message }, { status: 400 });
+        courseId = createdCourse.id;
+      } else {
+        const { error: priceError } = await db.from("courses").update({ price }).eq("id", courseId);
+        if (priceError) return NextResponse.json({ error: priceError.message }, { status: 400 });
+      }
+    }
     const payload = {
       title,
       slug: slugify(String(b.slug || title)),
@@ -38,7 +55,8 @@ export async function POST(req: Request) {
       body: String(b.body || ""),
       file_path: b.file_path || null,
       file_name: b.file_name || null,
-      course_id: b.course_id || null,
+      course_id: courseId,
+      price,
       upgrade_course_id: b.upgrade_course_id || null,
       published: Boolean(b.published),
       featured: Boolean(b.featured),
