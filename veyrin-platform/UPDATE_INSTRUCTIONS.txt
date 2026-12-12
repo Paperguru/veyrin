@@ -1,43 +1,26 @@
-VEYRiN WEBSITE UPDATE — 12 DEC 2026
+VEYRIN UPDATE — 12 DEC 2026
 
-This package is based on the latest Veyrin materials-fix source and contains the requested admin, homepage, payment, category, theme and video updates.
+Copy these files into your existing veyrin-platform repository:
 
-IMPORTANT
-1. Do NOT delete your existing package-lock.json from GitHub. This ZIP source snapshot does not contain node_modules or a lockfile.
-2. Copy/replace the files from this ZIP into your existing veyrin-platform repository.
-3. Commit and push to GitHub main. Vercel should then deploy the commit.
-4. Run the new Supabase migration in your existing Veyrin/PaperGuru Supabase project:
-   supabase/migrations/20261212_veyrin_business_updates.sql
+app/page.tsx
+app/videos/page.tsx
+app/globals.css
+components/admin-studio.tsx
+public/veyrin-intro.mp4
 
-NEW DATABASE CHANGES
-- Course PDF/project file fields.
-- Material price field.
-- Interview categories table with free/paid pricing.
-- Site settings table for the YouTube channel URL.
-- Default interview categories are seeded if they do not already exist.
+Changes:
+1. Homepage now has a Prepare for the Role section with the website video displayed parallel to target-role learning paths.
+2. New darker navy/AI visual theme with grid, glow and circuit-style background treatment.
+3. Replaced the old intro video with a Veyrin-specific 10-second website video.
+4. Admin > Interview Bank now has a visible category builder with Free Practice or Paid Course and price fields, plus category list/delete controls.
+5. Homepage Career Tracks, 400+ Interview Questions, Python Coding Practice and AI Content Studio are now boxed feature cards.
+6. Video page uses the same new intro video and updated role-preparation messaging.
 
-ADMIN CHANGES
-- Course Files: price + project/PDF upload + existing PPT/video uploads.
-- Selected course price can be changed from Course Files.
-- Paid interview material now has its own price and uses the linked/auto-created Razorpay course product.
-- Published materials can be deleted.
-- Interview categories can be added as Free Practice or Paid; paid categories create/update a Razorpay course product automatically when no course is selected.
-- YouTube channel URL is editable from Admin -> Site settings.
+No new Supabase migration is required for this patch because the interview_categories/site_settings tables were already added in the previous business-updates migration.
 
-HOME / DESIGN
-- Navy-blue AI theme with glow/shining accents.
-- 400+ interview questions callout is larger and boxed.
-- Study Material has All / Free / Paid filters.
-- Category button spacing reduced.
-- Advertisement slot enlarged.
-- 10-second Veyrin intro video added to the homepage and Video page.
+After copying files:
+  git add .
+  git commit -m "Refine Veyrin AI theme, role video and interview categories"
+  git push origin main
 
-VIDEO
-- Local intro video: public/veyrin-intro.mp4
-- Video page reads the YouTube channel URL from site_settings.
-
-RAZORPAY
-Paid materials are mapped to a course product so the existing Razorpay order/enrollment system continues to be used. The paid material price is synchronized to that Razorpay course product.
-
-BUILD NOTE
-The container used to prepare this ZIP did not have node_modules, and npm install timed out, so a full Next.js production build could not be completed here. TypeScript syntax was checked; dependency-related TypeScript errors are expected only because dependencies were not installed in the preparation environment.
+Then redeploy the latest commit in Vercel.
